@@ -4,3 +4,4 @@ target/
 .settings/
 .metadata/
 .vscode/
+devcontainer-lock.json
