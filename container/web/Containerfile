@@ -1,0 +1,16 @@
+FROM docker.io/library/eclipse-temurin:25-alpine as builder
+RUN apk --update-cache add maven
+WORKDIR /charana
+COPY pom.xml /charana
+RUN mvn install --non-recursive
+WORKDIR /charana-core
+COPY charana-core /charana-core
+RUN mvn install
+WORKDIR /charana-web
+COPY charana-web /charana-web
+RUN mvn package
+
+FROM docker.io/library/eclipse-temurin:25-jre-alpine as runner
+COPY --from=builder /charana-web/target/charana-web-*.jar /charana-web.jar
+EXPOSE 8080
+CMD java -jar /charana-web.jar

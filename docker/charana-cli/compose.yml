@@ -1,6 +1,0 @@
-services:
-  ws:
-    build: 
-      context: ../..
-      dockerfile: docker/charana-cli/Dockerfile
-    image: charana-cli

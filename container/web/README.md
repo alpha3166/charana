@@ -1,20 +1,20 @@
 # Usage
 
-## With Docker
+## With Podman/Docker
 
 To build image:
 
-    docker build -f Dockerfile -t charana-web ../..
+    podman build -f Containerfile -t charana-web ../..
 
 To run:
 
-    docker run -it --rm -p 8080:8080 charana-web
+    podman run -it --rm -p 8080:8080 charana-web
 
-## With Docker Compose
+## With Podman/Docker Compose
 
 To run:
 
-    docker compose up -d
+    podman compose up -d
 
 ## URL
 

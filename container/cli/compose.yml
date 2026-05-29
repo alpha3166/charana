@@ -1,0 +1,7 @@
+name: charana
+services:
+  cli:
+    build: 
+      context: ../..
+      dockerfile: container/cli/Containerfile
+    image: charana-cli

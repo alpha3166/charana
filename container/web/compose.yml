@@ -1,8 +1,9 @@
+name: charana
 services:
-  ws:
+  web:
     build: 
       context: ../..
-      dockerfile: docker/charana-web/Dockerfile
+      dockerfile: container/web/Containerfile
     image: charana-web
     ports:
       - 8080:8080
