@@ -10,6 +10,8 @@ import java.util.List;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import alpha3166.charana.core.Analyzer;
+
 class CharanaCLITest {
 	@Nested
 	class Analyze {
@@ -30,6 +32,33 @@ class CharanaCLITest {
 			assertEquals("Subject: ", actual.get(0));
 			assertEquals("", actual.get(1));
 		}
+
+		@Test
+		void sectionsOfHexString() {
+			// Exercise
+			var actual = CharanaCLI.analyze("41");
+			// Verify
+			List<String> expected = new ArrayList<>();
+			expected.add("Grep:");
+			expected.add("Parse:");
+			expected.add("Decode:");
+			expected.add("Decompose:");
+			expected.add("Encode:");
+			assertIterableEquals(expected, actual.stream().filter(line -> line.matches("\\w+:")).toList());
+		}
+
+		@Test
+		void sectionsOfEscapedString() {
+			// Exercise
+			var actual = CharanaCLI.analyze("&amp;");
+			// Verify
+			List<String> expected = new ArrayList<>();
+			expected.add("Unescape:");
+			expected.add("Decompose:");
+			expected.add("Escape:");
+			expected.add("Encode:");
+			assertIterableEquals(expected, actual.stream().filter(line -> line.matches("\\w+:")).toList());
+		}
 	}
 
 	@Nested
@@ -37,7 +66,7 @@ class CharanaCLITest {
 		@Test
 		void found() {
 			// Exercise
-			var actual = CharanaCLI.findByName("calendar");
+			var actual = CharanaCLI.findByName(new Analyzer("calendar"));
 			// Verify
 			List<String> expected = new ArrayList<>();
 			expected.add("Grep:");
@@ -51,7 +80,7 @@ class CharanaCLITest {
 		@Test
 		void notFound() {
 			// Exercise
-			var actual = CharanaCLI.findByName("XXX");
+			var actual = CharanaCLI.findByName(new Analyzer("XXX"));
 			// Verify
 			assertEquals(0, actual.size());
 		}
@@ -62,7 +91,7 @@ class CharanaCLITest {
 		@Test
 		void oneChar() {
 			// Exercise
-			var actual = CharanaCLI.parse("U+6F22");
+			var actual = CharanaCLI.parse(new Analyzer("U+6F22"));
 			// Verify
 			List<String> expected = new ArrayList<>();
 			expected.add("Parse:");
@@ -74,7 +103,7 @@ class CharanaCLITest {
 		@Test
 		void sequence() {
 			// Exercise
-			var actual = CharanaCLI.parse("<U+6F22, U+5B57>");
+			var actual = CharanaCLI.parse(new Analyzer("<U+6F22, U+5B57>"));
 			// Verify
 			List<String> expected = new ArrayList<>();
 			expected.add("Parse:");
@@ -89,7 +118,7 @@ class CharanaCLITest {
 		@Test
 		void notApplicable() {
 			// Exercise
-			var actual = CharanaCLI.parse("XXX");
+			var actual = CharanaCLI.parse(new Analyzer("XXX"));
 			// Verify
 			assertEquals(0, actual.size());
 		}
@@ -100,7 +129,7 @@ class CharanaCLITest {
 		@Test
 		void applicable() {
 			// Exercise
-			var actual = CharanaCLI.unescape("&#x6F22;&#x5B57;");
+			var actual = CharanaCLI.unescape(new Analyzer("&#x6F22;&#x5B57;"));
 			// Verify
 			List<String> expected = new ArrayList<>();
 			expected.add("Unescape:");
@@ -114,7 +143,7 @@ class CharanaCLITest {
 		@Test
 		void notApplicable() {
 			// Exercise
-			var actual = CharanaCLI.unescape("XXX");
+			var actual = CharanaCLI.unescape(new Analyzer("XXX"));
 			// Verify
 			assertEquals(0, actual.size());
 		}
@@ -125,7 +154,7 @@ class CharanaCLITest {
 		@Test
 		void applicable() {
 			// Exercise
-			var actual = CharanaCLI.decode("e6bca2e5ad97");
+			var actual = CharanaCLI.decode(new Analyzer("e6bca2e5ad97"));
 			// Verify
 			assertEquals("Decode:", actual.get(0));
 			assertTrue(actual.contains("  UTF-8: 漢字"));
@@ -135,7 +164,7 @@ class CharanaCLITest {
 		@Test
 		void notApplicable() {
 			// Exercise
-			var actual = CharanaCLI.decode("XXX");
+			var actual = CharanaCLI.decode(new Analyzer("XXX"));
 			// Verify
 			assertEquals(0, actual.size());
 		}
@@ -146,7 +175,7 @@ class CharanaCLITest {
 		@Test
 		void oneChar() {
 			// Exercise
-			var actual = CharanaCLI.decompose("漢");
+			var actual = CharanaCLI.decompose(new Analyzer("漢"));
 			// Verify
 			List<String> expected = new ArrayList<>();
 			expected.add("Decompose:");
@@ -158,7 +187,7 @@ class CharanaCLITest {
 		@Test
 		void sequence() {
 			// Exercise
-			var actual = CharanaCLI.decompose("漢字");
+			var actual = CharanaCLI.decompose(new Analyzer("漢字"));
 			// Verify
 			List<String> expected = new ArrayList<>();
 			expected.add("Decompose:");
@@ -172,7 +201,7 @@ class CharanaCLITest {
 		@Test
 		void empty() {
 			// Exercise
-			var actual = CharanaCLI.decompose("");
+			var actual = CharanaCLI.decompose(new Analyzer(""));
 			// Verify
 			assertEquals(0, actual.size());
 		}
@@ -183,7 +212,7 @@ class CharanaCLITest {
 		@Test
 		void applicable() {
 			// Exercise
-			var actual = CharanaCLI.escape("漢字");
+			var actual = CharanaCLI.escape(new Analyzer("漢字"));
 			// Verify
 			List<String> expected = new ArrayList<>();
 			expected.add("Escape:");
@@ -197,7 +226,7 @@ class CharanaCLITest {
 		@Test
 		void notApplicable() {
 			// Exercise
-			var actual = CharanaCLI.escape("XXX");
+			var actual = CharanaCLI.escape(new Analyzer("XXX"));
 			// Verify
 			assertEquals(0, actual.size());
 		}
@@ -208,7 +237,7 @@ class CharanaCLITest {
 		@Test
 		void normal() {
 			// Exercise
-			var actual = CharanaCLI.encode("漢字");
+			var actual = CharanaCLI.encode(new Analyzer("漢字"));
 			// Verify
 			assertEquals("Encode:", actual.get(0));
 			assertTrue(actual.contains("  EUC-JP: b4c1bbfa"));
@@ -221,7 +250,7 @@ class CharanaCLITest {
 		@Test
 		void empty() {
 			// Exercise
-			var actual = CharanaCLI.encode("");
+			var actual = CharanaCLI.encode(new Analyzer(""));
 			// Verify
 			assertEquals(0, actual.size());
 		}

@@ -3,9 +3,8 @@ package alpha3166.charana.cli;
 import java.util.ArrayList;
 import java.util.List;
 
+import alpha3166.charana.core.Analyzer;
 import alpha3166.charana.core.CodePoint;
-import alpha3166.charana.core.MultiEncoder;
-import alpha3166.charana.core.MultiEscaper;
 
 public class CharanaCLI {
 	public static void main(String... args) {
@@ -20,20 +19,21 @@ public class CharanaCLI {
 		result.add("Subject: " + string);
 		result.add("");
 
-		result.addAll(findByName(string));
-		result.addAll(parse(string));
-		result.addAll(unescape(string));
-		result.addAll(decode(string));
-		result.addAll(decompose(string));
-		result.addAll(escape(string));
-		result.addAll(encode(string));
+		var analyzer = new Analyzer(string);
+		result.addAll(findByName(analyzer));
+		result.addAll(parse(analyzer));
+		result.addAll(unescape(analyzer));
+		result.addAll(decode(analyzer));
+		result.addAll(decompose(analyzer));
+		result.addAll(escape(analyzer));
+		result.addAll(encode(analyzer));
 
 		return result;
 	}
 
-	static List<String> findByName(String string) {
+	static List<String> findByName(Analyzer analyzer) {
 		List<String> result = new ArrayList<>();
-		var foundByName = CodePoint.findByName(string);
+		var foundByName = analyzer.getFoundByName();
 		if (foundByName.size() > 0) {
 			result.add("Grep:");
 			for (CodePoint item : foundByName) {
@@ -44,16 +44,16 @@ public class CharanaCLI {
 		return result;
 	}
 
-	static List<String> parse(String string) {
+	static List<String> parse(Analyzer analyzer) {
 		List<String> result = new ArrayList<>();
-		var parsedResult = CodePoint.parse(string);
+		var parsedResult = analyzer.getParsed();
 		if (parsedResult.size() > 0) {
 			result.add("Parse:");
 			if (parsedResult.size() == 1) {
 				result.add("  - " + parsedResult.get(0));
 			} else {
-				result.add("  - " + CodePoint.compose(parsedResult));
-				result.add("  - " + CodePoint.format(parsedResult));
+				result.add("  - " + analyzer.getParsedComposed());
+				result.add("  - " + analyzer.getParsedFormatted());
 				for (CodePoint item : parsedResult) {
 					result.add("  - " + item);
 				}
@@ -63,9 +63,9 @@ public class CharanaCLI {
 		return result;
 	}
 
-	static List<String> unescape(String string) {
+	static List<String> unescape(Analyzer analyzer) {
 		List<String> result = new ArrayList<>();
-		var unescapedResult = MultiEscaper.unescape(string);
+		var unescapedResult = analyzer.getUnescaped();
 		if (unescapedResult.size() > 0) {
 			result.add("Unescape:");
 			for (String type : unescapedResult.keySet()) {
@@ -76,9 +76,9 @@ public class CharanaCLI {
 		return result;
 	}
 
-	static List<String> decode(String string) {
+	static List<String> decode(Analyzer analyzer) {
 		List<String> result = new ArrayList<>();
-		var decodedResult = MultiEncoder.decode(string);
+		var decodedResult = analyzer.getDecoded();
 		if (decodedResult.size() > 0) {
 			result.add("Decode:");
 			for (var charset : decodedResult.keySet()) {
@@ -89,15 +89,15 @@ public class CharanaCLI {
 		return result;
 	}
 
-	static List<String> decompose(String string) {
+	static List<String> decompose(Analyzer analyzer) {
 		List<String> result = new ArrayList<>();
-		var decomposedResult = CodePoint.decompose(string);
+		var decomposedResult = analyzer.getDecomposed();
 		if (decomposedResult.size() > 0) {
 			result.add("Decompose:");
 			if (decomposedResult.size() > 1) {
-				result.add("  - " + CodePoint.format(decomposedResult));
+				result.add("  - " + analyzer.getDecomposedFormatted());
 			}
-			for (var item : CodePoint.decompose(string)) {
+			for (var item : decomposedResult) {
 				result.add("  - " + item);
 			}
 			result.add("");
@@ -105,9 +105,9 @@ public class CharanaCLI {
 		return result;
 	}
 
-	static List<String> escape(String string) {
+	static List<String> escape(Analyzer analyzer) {
 		List<String> result = new ArrayList<>();
-		var escapedResult = MultiEscaper.escape(string);
+		var escapedResult = analyzer.getEscaped();
 		if (escapedResult.size() > 0) {
 			result.add("Escape:");
 			for (var type : escapedResult.keySet()) {
@@ -118,9 +118,9 @@ public class CharanaCLI {
 		return result;
 	}
 
-	static List<String> encode(String string) {
+	static List<String> encode(Analyzer analyzer) {
 		List<String> result = new ArrayList<>();
-		var encodedResult = MultiEncoder.encode(string);
+		var encodedResult = analyzer.getEncoded();
 		if (encodedResult.size() > 0) {
 			result.add("Encode:");
 			for (var charset : encodedResult.keySet()) {
